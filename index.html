@@ -208,7 +208,9 @@ footer{border-top:1px solid var(--line);padding:44px 0 20px;color:var(--muted)}
 .weekdays{display:none;margin-top:14px}
 .weekdays.show{display:block}
 .wait-btn{width:100%;margin-top:12px;background:transparent;border:1px dashed var(--gold);color:var(--gold2)}
-.btn[aria-disabled="true"]{opacity:.55}
+.btn[aria-disabled="true"]{opacity:.42;filter:grayscale(.85) saturate(.35);cursor:not-allowed;box-shadow:none}
+.sum-list dd{overflow-wrap:anywhere}
+.sum-list .sum-obs dd{max-width:62%;font-weight:600}
 .hours{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:8px;color:var(--muted);max-width:420px}
 .hours li{display:flex;justify-content:space-between;gap:16px;border-bottom:1px dashed rgba(207,161,79,.2);padding-bottom:8px}
 .hours b{color:var(--ink)}
@@ -235,7 +237,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 20px;color:var(--muted)}
       <a href="#servicos">Serviços</a>
       <a href="#planos">Planos</a>
       <a href="#onde">Onde fica</a>
-      <a href="https://wa.me/5511994539293?text=Ol%C3%A1%2C%20Barbearia%20HM!%20Pode%20me%20passar%20meus%20hor%C3%A1rios%20marcados%2C%20por%20favor%3F" target="_blank" rel="noopener">Meus horários</a>
+      <a id="myTimesTop" href="https://wa.me/5511994539293?text=Ol%C3%A1%2C%20Barbearia%20HM!%20Pode%20me%20passar%20meus%20hor%C3%A1rios%20marcados%2C%20por%20favor%3F" target="_blank" rel="noopener">Meus horários</a>
       <a class="top-cta" href="#agendar">Agendar</a>
     </nav>
   </div>
@@ -398,6 +400,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 20px;color:var(--muted)}
             <div><dt>Dia</dt><dd id="sumDate" class="empty">Escolha o dia</dd></div>
             <div><dt>Horário</dt><dd id="sumTime" class="empty">Escolha o horário</dd></div>
             <div><dt>Nome</dt><dd id="sumName" class="empty">Seu nome</dd></div>
+            <div class="sum-obs"><dt>Observação</dt><dd id="sumObs" class="empty">—</dd></div>
           </dl>
           <a class="btn btn-wa" id="waBtn" href="#" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.46 0 9.9-4.45 9.9-9.91C21.95 6.45 17.5 2 12.04 2zm0 18.13h-.01a8.2 8.2 0 0 1-4.19-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.38c0-4.54 3.7-8.24 8.25-8.24 4.54 0 8.24 3.7 8.24 8.24 0 4.55-3.7 8.24-8.24 8.24zm4.52-6.16c-.25-.13-1.47-.72-1.69-.81-.23-.08-.39-.12-.56.13-.16.24-.64.8-.78.97-.14.16-.29.18-.54.06-.25-.13-1.05-.39-2-1.23-.74-.66-1.23-1.47-1.38-1.72-.14-.25-.01-.38.11-.51.11-.11.25-.29.37-.43.12-.15.16-.25.25-.41.08-.17.04-.31-.02-.43-.06-.13-.56-1.35-.77-1.84-.2-.48-.41-.42-.56-.43h-.48c-.17 0-.43.06-.66.31-.22.25-.86.85-.86 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.23 3.74.59.26 1.05.41 1.41.52.6.19 1.13.16 1.56.1.48-.07 1.47-.6 1.67-1.18.21-.58.21-1.07.15-1.18-.06-.1-.23-.16-.48-.29z"/></svg>
@@ -405,7 +408,7 @@ footer{border-top:1px solid var(--line);padding:44px 0 20px;color:var(--muted)}
           </a>
           <a class="btn wait-btn" id="waitBtn" href="#" target="_blank" rel="noopener">Não achei horário — lista de espera</a>
           <button class="btn copy-btn" id="copyBtn" type="button">Copiar resumo</button>
-          <a class="btn copy-btn" href="https://wa.me/5511994539293?text=Ol%C3%A1%2C%20Barbearia%20HM!%20Pode%20me%20passar%20meus%20hor%C3%A1rios%20marcados%2C%20por%20favor%3F" target="_blank" rel="noopener">Meus horários no WhatsApp</a>
+          <a class="btn copy-btn" id="myTimesBtn" href="https://wa.me/5511994539293?text=Ol%C3%A1%2C%20Barbearia%20HM!%20Pode%20me%20passar%20meus%20hor%C3%A1rios%20marcados%2C%20por%20favor%3F" target="_blank" rel="noopener">Meus horários no WhatsApp</a>
           <p class="hint">O horário é confirmado pela barbearia na resposta do WhatsApp.</p>
         </aside>
       </div>
@@ -600,7 +603,23 @@ document.querySelectorAll('[data-pref]').forEach(function(a){
 function fmtDate(iso){
   if(!iso) return '';
   var p = iso.split('-'), d = new Date(+p[0], +p[1]-1, +p[2]);
+  return fmtDateLong(d);
+}
+function fmtDateLong(d){
   return d.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'});
+}
+var DOW_BY_NAME = {'Domingo':0,'Terça':2,'Quarta':3,'Quinta':4,'Sexta':5,'Sábado':6};
+/* primeira data, a partir do dia escolhido, que cai num dia da grade do mensalista */
+function firstMensalistaDate(c){
+  if(!c.date) return null;
+  var p = c.date.split('-'), d = new Date(+p[0], +p[1]-1, +p[2]);
+  if(!c.weekdays.length) return d;
+  var wanted = c.weekdays.map(function(w){ return DOW_BY_NAME[w]; });
+  for(var i=0;i<8;i++){
+    var cand = new Date(d.getFullYear(), d.getMonth(), d.getDate()+i);
+    if(wanted.indexOf(cand.getDay()) !== -1) return cand;
+  }
+  return d;
 }
 function current(){
   var pref = document.querySelector('input[name="pref"]:checked');
@@ -627,7 +646,8 @@ function message(c){
     lines.push('Sou mensalista e quero vários dias no mesmo horário.');
     if(c.weekdays.length) lines.push('Dias da semana: '+c.weekdays.join(', '));
     if(c.time) lines.push('Horário: '+c.time);
-    if(c.date) lines.push('Começando em: '+fmtDate(c.date));
+    var first = firstMensalistaDate(c);
+    if(first) lines.push('Começando em: '+fmtDateLong(first));
   } else {
     if(c.date) lines.push('Dia: '+fmtDate(c.date));
     if(c.time) lines.push('Horário: '+c.time);
@@ -652,23 +672,41 @@ function setSum(id, val, emptyText){
   el.textContent = val || emptyText;
   el.classList.toggle('empty', !val);
 }
+function myTimesHref(c){
+  var txt = c.name
+    ? 'Olá, Barbearia HM! Sou '+c.name+'. Pode me passar meus horários marcados, por favor?'
+    : 'Olá, Barbearia HM! Pode me passar meus horários marcados, por favor?';
+  return 'https://wa.me/'+WA+'?text='+encodeURIComponent(txt);
+}
 function update(){
   var c = current();
   setSum('sumSvc', c.service ? c.service.name : '', 'Escolha ao lado');
   setSum('sumPrice', c.service ? brl(c.service.price)+' · '+c.service.min+' min' : '', '—');
   setSum('sumPref', c.pref.replace('Com o barbeiro ','').replace('Atendimento acolhedor — ','Acolhedor — '), '—');
-  setSum('sumDate', c.mensalista && c.weekdays.length ? c.weekdays.join(', ') : (c.date ? fmtDate(c.date) : ''), 'Escolha o dia');
+  var dateText = '';
+  if(c.mensalista && c.weekdays.length){
+    dateText = c.weekdays.join(', ');
+    var first = firstMensalistaDate(c);
+    if(first) dateText += ' · começa '+first.toLocaleDateString('pt-BR',{weekday:'short',day:'2-digit',month:'2-digit'});
+  } else if(c.date) dateText = fmtDate(c.date);
+  setSum('sumDate', dateText, 'Escolha o dia');
   setSum('sumTime', c.time ? 'às '+c.time : '', 'Escolha o horário');
   setSum('sumName', c.name, 'Seu nome');
+  setSum('sumObs', c.obs, '—');
   $('waBtn').href = 'https://wa.me/'+WA+'?text='+encodeURIComponent(message(c));
   $('waitBtn').href = 'https://wa.me/'+WA+'?text='+encodeURIComponent(waitMessage(c));
+  $('myTimesBtn').href = myTimesHref(c);
+  $('myTimesTop').href = myTimesHref(c);
   var steps = [!!c.service, !!c.date, !!c.time, !!c.name];
   if(c.mensalista) steps.push(c.weekdays.length>0);
   var done = steps.filter(Boolean).length, total = steps.length;
+  var conflict = done===total ? mensalistaConflict(c) : '';
   $('progBar').style.width = (done/total*100)+'%';
-  $('progLabel').textContent = done===total ? 'Tudo pronto — é só enviar no WhatsApp ✓'
+  $('progLabel').textContent = conflict ? 'Esse horário não cabe em todos os dias da grade — ajuste para enviar'
+    : done===total ? 'Tudo pronto — é só enviar no WhatsApp ✓'
     : 'Faltam '+(total-done)+' passo'+(total-done>1?'s':'')+' para enviar';
-  $('waBtn').setAttribute('aria-disabled', done<total ? 'true' : 'false');
+  $('waBtn').setAttribute('aria-disabled', (done<total || !!conflict) ? 'true' : 'false');
+  if(done===total && !conflict) $('errBox').classList.remove('show');
 }
 $('bookForm').addEventListener('submit', function(e){ e.preventDefault(); $('waBtn').click(); });
 $('bookForm').addEventListener('input', function(e){
@@ -690,40 +728,48 @@ function missing(c){
   if(!c.name) m.push('seu nome');
   return m;
 }
+/* valida o horário contra TODOS os dias da grade: funcionamento, duração e pausa das 12h */
 function mensalistaConflict(c){
   if(!c.mensalista || !c.time || !c.weekdays.length) return '';
   var h = parseInt(c.time,10), dur = c.service ? c.service.min : 60;
-  var dowByName = {'Domingo':0,'Terça':2,'Quarta':3,'Quinta':4,'Sexta':5,'Sábado':6};
+  var bad = [];
   for(var i=0;i<c.weekdays.length;i++){
-    var r = HOURS[dowByName[c.weekdays[i]]];
-    if(!r || h<r[0] || h*60+dur>r[1]*60 || (h<12 && h*60+dur>12*60) || h===12)
-      return c.weekdays[i]+' a barbearia funciona das '+r[0]+'h às '+r[1]+'h, e às '+c.time+' esse serviço não cabe. Escolha outro horário ou tire esse dia da grade.';
+    var r = HOURS[DOW_BY_NAME[c.weekdays[i]]];
+    if(!r){ bad.push(c.weekdays[i]+' a barbearia é fechada'); continue; }
+    if(h<r[0] || h*60+dur>r[1]*60 || (h<12 && h*60+dur>12*60) || h===12)
+      bad.push(c.weekdays[i]+' funciona das '+r[0]+'h às '+r[1]+'h');
   }
-  return '';
+  if(!bad.length) return '';
+  return 'Às '+c.time+' esse serviço não cabe em toda a grade: '+bad.join('; ')+
+    ' (pausa às 12h). Escolha outro horário ou tire esse dia da grade.';
+}
+function showErr(text){
+  var box = $('errBox');
+  box.textContent = text;
+  box.classList.add('show');
+  box.scrollIntoView({behavior:'smooth',block:'center'});
+}
+/* retorna '' se pode enviar/copiar; senão a mensagem do que falta ou conflita */
+function blockReason(c){
+  var m = missing(c);
+  if(m.length) return 'Falta só escolher: '+m.join(', ')+'. Aí fica tudo pronto.';
+  return mensalistaConflict(c);
 }
 $('waBtn').addEventListener('click', function(e){
-  var c = current();
-  var m = missing(c);
-  var box = $('errBox');
-  var conflict = m.length ? '' : mensalistaConflict(c);
-  if(conflict){
+  var reason = blockReason(current());
+  if(reason){
     e.preventDefault();
-    box.textContent = conflict;
-    box.classList.add('show');
-    box.scrollIntoView({behavior:'smooth',block:'center'});
-    return;
-  }
-  if(m.length){
-    e.preventDefault();
-    box.textContent = 'Falta só escolher: '+m.join(', ')+'. Aí o WhatsApp abre com tudo pronto.';
-    box.classList.add('show');
-    box.scrollIntoView({behavior:'smooth',block:'center'});
+    showErr(reason);
   } else {
-    box.classList.remove('show');
+    $('errBox').classList.remove('show');
   }
 });
 $('copyBtn').addEventListener('click', function(){
-  var btn = this, text = message(current());
+  var c = current();
+  var reason = blockReason(c);
+  if(reason){ showErr(reason); return; }
+  $('errBox').classList.remove('show');
+  var btn = this, text = message(c);
   function done(){ btn.textContent = 'Resumo copiado ✓'; setTimeout(function(){ btn.textContent='Copiar resumo'; },2200); }
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(text).then(done, function(){ fallback(); });
